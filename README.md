@@ -1,5 +1,21 @@
 # Stony Brook University - Department of Biology Web Portal
 
+![Home - Hero](screenshots/home-hero.png)
+
+![Home - Feature Cards](screenshots/home-cards.png)
+
+![Course Catalog](screenshots/courses.png)
+
+![Research Programs](screenshots/research.png)
+
+![Staff Login](screenshots/login.png)
+
+![Staff Dashboard](screenshots/dashboard.png)
+
+![Home - News & Events](screenshots/home-news.png)
+
+---
+
 A full-stack web application built with **Java**, **Spring Boot 4.0**, **Spring Security**, and **Thymeleaf** — simulating a university department website with a public-facing site and a secured staff dashboard.
 
 ## Features
@@ -98,37 +114,6 @@ Runs 5 integration tests covering:
 - Public endpoint access (200 OK)
 - Protected endpoint redirect to login (302)
 - Authenticated access to dashboard
-
-## Screenshots
-
-### Home Page
-The landing page features a hero section, department statistics, feature cards, and a news feed — all styled with Stony Brook University branding.
-
-![Home - Hero](screenshots/home-hero.png)
-
-![Home - Feature Cards](screenshots/home-cards.png)
-
-![Home - News & Events](screenshots/home-news.png)
-
-### Course Catalog
-Browse undergraduate Biology courses with search/filter bar, credit info, tags, and semester availability.
-
-![Course Catalog](screenshots/courses.png)
-
-### Research Programs
-Explore six research areas with gradient-colored cards, lab counts, and faculty details.
-
-![Research Programs](screenshots/research.png)
-
-### Staff Login
-Custom form-based login page with Stony Brook branding and error/success alerts.
-
-![Staff Login](screenshots/login.png)
-
-### Staff Dashboard (Protected)
-After logging in, staff members see a personalized dashboard with quick stats, recent announcements, and action buttons for content management.
-
-![Staff Dashboard](screenshots/dashboard.png)
 
 ## License
 
