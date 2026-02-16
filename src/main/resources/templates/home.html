@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="https://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Department of Biology | Stony Brook University</title>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: #333;
+            line-height: 1.6;
+            background: #fff;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+        /* Utility Bar */
+        .utility-bar {
+            background: #1a1a1a;
+            color: #aaa;
+            font-size: 0.78rem;
+            padding: 6px 0;
+        }
+
+        .utility-bar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .utility-bar a {
+            color: #ccc;
+            margin-left: 20px;
+            transition: color 0.2s;
+        }
+
+        .utility-bar a:hover { color: #fff; }
+
+        /* Main Nav */
+        .main-nav {
+            background: #990000;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .main-nav .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 0;
+            color: #fff;
+        }
+
+        .nav-shield {
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        .logo-text { display: flex; flex-direction: column; }
+
+        .university-name {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            opacity: 0.85;
+        }
+
+        .dept-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+
+        .nav-links li a {
+            color: rgba(255,255,255,0.9);
+            padding: 20px 18px;
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .nav-links li a:hover,
+        .nav-links li a.active {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+        }
+
+        .nav-links .login-link a {
+            background: rgba(255,255,255,0.15);
+            border-radius: 6px;
+            padding: 10px 22px;
+            margin-left: 10px;
+            font-weight: 600;
+        }
+
+        .nav-links .login-link a:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, #990000 0%, #660000 50%, #4a0000 100%);
+            color: #fff;
+            padding: 80px 0 90px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .hero-content { max-width: 700px; position: relative; z-index: 1; }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            display: block;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            opacity: 0.7;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            opacity: 0.9;
+            margin-bottom: 32px;
+        }
+
+        .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.25s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: #fff;
+            color: #990000;
+        }
+
+        .btn-primary:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.5);
+        }
+
+        .btn-outline:hover {
+            border-color: #fff;
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            background: #f8f8f8;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 40px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 32px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #990000;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Sections */
+        .section { padding: 80px 0; }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+        }
+
+        .section-header p {
+            font-size: 1.05rem;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .section-divider {
+            width: 60px;
+            height: 4px;
+            background: #990000;
+            border-radius: 2px;
+            margin: 20px auto 0;
+        }
+
+        /* Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 28px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+            border-color: #ddd;
+        }
+
+        .card-icon {
+            background: linear-gradient(135deg, #990000, #cc0000);
+            padding: 28px;
+            font-size: 2.2rem;
+            text-align: center;
+        }
+
+        .card-body { padding: 24px; }
+
+        .card-body h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+        }
+
+        .card-body p {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .card-link {
+            color: #990000;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: gap 0.2s;
+        }
+
+        .card-link:hover { gap: 10px; color: #cc0000; }
+
+        /* News */
+        .news-section { background: #f8f8f8; }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 28px;
+        }
+
+        .news-card {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e8e8e8;
+            transition: all 0.3s;
+        }
+
+        .news-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .news-image {
+            background: linear-gradient(135deg, #2d5016, #4a7c28);
+            padding: 32px;
+            font-size: 2.5rem;
+            text-align: center;
+        }
+
+        .news-body { padding: 24px; }
+
+        .news-date {
+            font-size: 0.78rem;
+            color: #990000;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .news-body h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .news-body p {
+            font-size: 0.88rem;
+            color: #666;
+            line-height: 1.7;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a1a1a;
+            color: #aaa;
+            padding: 60px 0 30px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer h4 {
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .footer-brand p {
+            font-size: 0.88rem;
+            line-height: 1.7;
+            margin-top: 12px;
+        }
+
+        .footer-links { list-style: none; }
+
+        .footer-links li { margin-bottom: 10px; }
+
+        .footer-links a {
+            color: #aaa;
+            font-size: 0.88rem;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover { color: #fff; }
+
+        .footer-bottom {
+            border-top: 1px solid #333;
+            padding-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: #777;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .hero h1 { font-size: 2.2rem; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: #990000;
+                flex-direction: column;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            }
+
+            .nav-links.active { display: flex; }
+
+            .nav-links li a {
+                padding: 14px 24px;
+                border-top: 1px solid rgba(255,255,255,0.1);
+            }
+
+            .nav-links .login-link a { margin: 12px 24px; }
+
+            .hero { padding: 50px 0 60px; }
+            .hero h1 { font-size: 1.8rem; }
+
+            .cards-grid, .news-grid { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .hero-actions { flex-direction: column; }
+            .btn { text-align: center; justify-content: center; }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+            .stat-number { font-size: 1.6rem; }
+            .utility-bar { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Utility Bar -->
+    <div class="utility-bar">
+        <div class="container">
+            <span>Stony Brook University &mdash; College of Arts &amp; Sciences</span>
+            <div>
+                <a th:href="@{/courses}">Courses</a>
+                <a th:href="@{/research}">Research</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation -->
+    <nav class="main-nav">
+        <div class="container">
+            <a th:href="@{/}" class="nav-brand">
+                <div class="nav-shield">SB</div>
+                <div class="logo-text">
+                    <span class="university-name">Stony Brook University</span>
+                    <span class="dept-name">Department of Biology</span>
+                </div>
+            </a>
+            <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('active')" aria-label="Toggle navigation">&#9776;</button>
+            <ul class="nav-links">
+                <li><a th:href="@{/}" class="active">Home</a></li>
+                <li><a th:href="@{/courses}">Courses</a></li>
+                <li><a th:href="@{/research}">Research</a></li>
+                <li><a th:href="@{/hello}">Dashboard</a></li>
+                <li class="login-link"><a th:href="@{/login}">Staff Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>
+                    <span>Undergraduate Biology</span>
+                    Exploring Life at Every Scale
+                </h1>
+                <p>
+                    From molecular mechanisms to ecosystem dynamics, the Department of Biology
+                    at Stony Brook University offers world-class undergraduate education and
+                    research opportunities that prepare students for careers in science,
+                    medicine, and beyond.
+                </p>
+                <div class="hero-actions">
+                    <a th:href="@{/courses}" class="btn btn-primary">Explore Courses</a>
+                    <a th:href="@{/research}" class="btn btn-outline">Our Research</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-bar">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">2,400+</div>
+                    <div class="stat-label">Undergraduate Majors</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">85+</div>
+                    <div class="stat-label">Faculty Members</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">$42M</div>
+                    <div class="stat-label">Annual Research Funding</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">30+</div>
+                    <div class="stat-label">Research Laboratories</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature Cards -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Explore Our Department</h2>
+                <p>Discover the programs, resources, and opportunities that make Stony Brook Biology one of the top departments in the nation.</p>
+                <div class="section-divider"></div>
+            </div>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">&#127942;</div>
+                    <div class="card-body">
+                        <h3>Research Programs</h3>
+                        <p>Join faculty-led research in molecular biology, ecology, evolution, genetics, and neuroscience. Gain hands-on lab experience.</p>
+                        <a th:href="@{/research}" class="card-link">Explore Research <span>&rarr;</span></a>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">&#128218;</div>
+                    <div class="card-body">
+                        <h3>Course Catalog</h3>
+                        <p>Browse our comprehensive selection of undergraduate biology courses, from introductory surveys to advanced seminars.</p>
+                        <a th:href="@{/courses}" class="card-link">View Courses <span>&rarr;</span></a>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">&#128100;</div>
+                    <div class="card-body">
+                        <h3>Faculty Directory</h3>
+                        <p>Meet our distinguished faculty members leading groundbreaking research and mentoring the next generation of biologists.</p>
+                        <a th:href="@{/hello}" class="card-link">Meet Faculty <span>&rarr;</span></a>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">&#127891;</div>
+                    <div class="card-body">
+                        <h3>Student Resources</h3>
+                        <p>Access advising tools, tutoring services, career guidance, and student organization info to support your journey.</p>
+                        <a th:href="@{/hello}" class="card-link">Get Resources <span>&rarr;</span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- News -->
+    <section class="section news-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Latest News &amp; Events</h2>
+                <p>Stay up to date with the latest happenings in the Department of Biology.</p>
+                <div class="section-divider"></div>
+            </div>
+            <div class="news-grid">
+                <div class="news-card">
+                    <div class="news-image">&#127793;</div>
+                    <div class="news-body">
+                        <div class="news-date">February 10, 2026</div>
+                        <h3>Spring Undergraduate Research Symposium Announced</h3>
+                        <p>Submit your abstracts for the annual undergraduate research symposium. Deadline is March 15. All biology majors encouraged to participate.</p>
+                    </div>
+                </div>
+                <div class="news-card">
+                    <div class="news-image">&#128300;</div>
+                    <div class="news-body">
+                        <div class="news-date">January 28, 2026</div>
+                        <h3>New Genomics Lab Opens in Life Sciences Building</h3>
+                        <p>The state-of-the-art genomics facility will support both research and teaching with next-generation sequencing technology.</p>
+                    </div>
+                </div>
+                <div class="news-card">
+                    <div class="news-image">&#127757;</div>
+                    <div class="news-body">
+                        <div class="news-date">January 15, 2026</div>
+                        <h3>Faculty Receives NSF CAREER Award for Ecology Research</h3>
+                        <p>Dr. Martinez has been awarded a prestigious NSF CAREER grant to study climate change impacts on coastal ecosystems.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h4>Department of Biology</h4>
+                    <p>
+                        Stony Brook University<br/>
+                        Life Sciences Building, Room 650<br/>
+                        Stony Brook, NY 11794-5200<br/><br/>
+                        Phone: (631) 632-8530<br/>
+                        Email: biology@stonybrook.edu
+                    </p>
+                </div>
+                <div>
+                    <h4>Academics</h4>
+                    <ul class="footer-links">
+                        <li><a th:href="@{/courses}">Undergraduate Courses</a></li>
+                        <li><a href="#">Graduate Programs</a></li>
+                        <li><a href="#">Academic Advising</a></li>
+                        <li><a href="#">Degree Requirements</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Research</h4>
+                    <ul class="footer-links">
+                        <li><a th:href="@{/research}">Research Areas</a></li>
+                        <li><a href="#">Faculty Labs</a></li>
+                        <li><a href="#">Publications</a></li>
+                        <li><a href="#">Funding</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a th:href="@{/login}">Staff Portal</a></li>
+                        <li><a href="#">Student Organizations</a></li>
+                        <li><a href="#">Event Calendar</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 Stony Brook University. All rights reserved.</span>
+                <span>Department of Biology &mdash; College of Arts &amp; Sciences</span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

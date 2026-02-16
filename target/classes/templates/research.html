@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Research | Stony Brook Biology</title>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: #333;
+            line-height: 1.6;
+            background: #fff;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+        /* Nav */
+        .main-nav {
+            background: #990000;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .main-nav .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 0;
+            color: #fff;
+        }
+
+        .nav-shield {
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .logo-text { display: flex; flex-direction: column; }
+        .university-name { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.85; }
+        .dept-name { font-size: 1.05rem; font-weight: 700; }
+
+        .nav-links { list-style: none; display: flex; align-items: center; }
+
+        .nav-links li a {
+            color: rgba(255,255,255,0.9);
+            padding: 20px 18px;
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .nav-links li a:hover, .nav-links li a.active {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+        }
+
+        .nav-links .login-link a {
+            background: rgba(255,255,255,0.15);
+            border-radius: 6px;
+            padding: 10px 22px;
+            margin-left: 10px;
+            font-weight: 600;
+        }
+
+        .nav-links .login-link a:hover { background: rgba(255,255,255,0.25); }
+
+        .menu-toggle { display: none; background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; padding: 8px; }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #990000 0%, #660000 100%);
+            color: #fff;
+            padding: 60px 0;
+        }
+
+        .page-header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            font-size: 1.05rem;
+            opacity: 0.85;
+            max-width: 650px;
+        }
+
+        /* Stats */
+        .stats-strip {
+            background: #f8f8f8;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 32px 0;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            text-align: center;
+        }
+
+        .stat-num { font-size: 2rem; font-weight: 800; color: #990000; }
+        .stat-lbl { font-size: 0.82rem; color: #777; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+        /* Research Areas */
+        .research-section { padding: 64px 0 80px; }
+
+        .section-header { text-align: center; margin-bottom: 48px; }
+
+        .section-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .section-header p {
+            color: #666;
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        .section-divider {
+            width: 60px;
+            height: 4px;
+            background: #990000;
+            border-radius: 2px;
+            margin: 18px auto 0;
+        }
+
+        .research-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 28px;
+        }
+
+        .research-card {
+            border: 1px solid #e8e8e8;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+            background: #fff;
+        }
+
+        .research-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+        }
+
+        .research-img {
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+        }
+
+        .research-img.mol { background: linear-gradient(135deg, #1a365d, #2b6cb0); }
+        .research-img.eco { background: linear-gradient(135deg, #22543d, #38a169); }
+        .research-img.gen { background: linear-gradient(135deg, #553c9a, #805ad5); }
+        .research-img.neuro { background: linear-gradient(135deg, #744210, #d69e2e); }
+        .research-img.evo { background: linear-gradient(135deg, #702459, #d53f8c); }
+        .research-img.marine { background: linear-gradient(135deg, #0d4e6f, #0ea5e9); }
+
+        .research-body { padding: 24px; }
+
+        .research-body h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+        }
+
+        .research-body p {
+            font-size: 0.88rem;
+            color: #666;
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+
+        .research-labs {
+            font-size: 0.8rem;
+            color: #990000;
+            font-weight: 600;
+        }
+
+        /* CTA */
+        .cta-section {
+            background: linear-gradient(135deg, #990000, #660000);
+            color: #fff;
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .cta-section h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 12px; }
+        .cta-section p { opacity: 0.85; margin-bottom: 28px; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+        .cta-btn {
+            display: inline-block;
+            background: #fff;
+            color: #990000;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.25s;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a1a1a;
+            color: #aaa;
+            padding: 40px 0 24px;
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            color: #777;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #990000; flex-direction: column; }
+            .nav-links.active { display: flex; }
+            .nav-links li a { padding: 14px 24px; border-top: 1px solid rgba(255,255,255,0.1); }
+            .research-grid { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: 1fr; gap: 20px; }
+            .page-header h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="main-nav">
+        <div class="container">
+            <a th:href="@{/}" class="nav-brand">
+                <div class="nav-shield">SB</div>
+                <div class="logo-text">
+                    <span class="university-name">Stony Brook University</span>
+                    <span class="dept-name">Department of Biology</span>
+                </div>
+            </a>
+            <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('active')">&#9776;</button>
+            <ul class="nav-links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/courses}">Courses</a></li>
+                <li><a th:href="@{/research}" class="active">Research</a></li>
+                <li><a th:href="@{/hello}">Dashboard</a></li>
+                <li class="login-link"><a th:href="@{/login}">Staff Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="page-header">
+        <div class="container">
+            <h1>Research Programs</h1>
+            <p>Our faculty lead cutting-edge research spanning molecular biology to global ecology, with opportunities for undergraduate involvement.</p>
+        </div>
+    </section>
+
+    <section class="stats-strip">
+        <div class="container">
+            <div class="stats-row">
+                <div>
+                    <div class="stat-num">$42M</div>
+                    <div class="stat-lbl">Annual Research Funding</div>
+                </div>
+                <div>
+                    <div class="stat-num">30+</div>
+                    <div class="stat-lbl">Active Research Labs</div>
+                </div>
+                <div>
+                    <div class="stat-num">150+</div>
+                    <div class="stat-lbl">Publications Per Year</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="research-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Research Areas</h2>
+                <p>Explore our diverse research portfolio spanning the breadth of biological sciences.</p>
+                <div class="section-divider"></div>
+            </div>
+
+            <div class="research-grid">
+                <div class="research-card">
+                    <div class="research-img mol">&#129516;</div>
+                    <div class="research-body">
+                        <h3>Molecular &amp; Cellular Biology</h3>
+                        <p>Investigating fundamental mechanisms of life at the molecular level, including protein structure, signal transduction, and gene regulation using cutting-edge techniques.</p>
+                        <span class="research-labs">8 Active Labs</span>
+                    </div>
+                </div>
+
+                <div class="research-card">
+                    <div class="research-img eco">&#127795;</div>
+                    <div class="research-body">
+                        <h3>Ecology &amp; Conservation</h3>
+                        <p>Studying ecosystem dynamics, species interactions, and conservation strategies across Long Island's diverse habitats and beyond.</p>
+                        <span class="research-labs">6 Active Labs</span>
+                    </div>
+                </div>
+
+                <div class="research-card">
+                    <div class="research-img gen">&#129528;</div>
+                    <div class="research-body">
+                        <h3>Genetics &amp; Genomics</h3>
+                        <p>Leveraging next-generation sequencing, CRISPR technology, and computational approaches to understand genetic variation and its impact on organisms.</p>
+                        <span class="research-labs">5 Active Labs</span>
+                    </div>
+                </div>
+
+                <div class="research-card">
+                    <div class="research-img neuro">&#129504;</div>
+                    <div class="research-body">
+                        <h3>Neuroscience</h3>
+                        <p>Exploring neural circuits, synaptic plasticity, and the molecular basis of behavior using model organisms from fruit flies to mice.</p>
+                        <span class="research-labs">4 Active Labs</span>
+                    </div>
+                </div>
+
+                <div class="research-card">
+                    <div class="research-img evo">&#129430;</div>
+                    <div class="research-body">
+                        <h3>Evolutionary Biology</h3>
+                        <p>Understanding the processes driving biodiversity through phylogenetics, population genetics, and comparative genomics across diverse taxa.</p>
+                        <span class="research-labs">4 Active Labs</span>
+                    </div>
+                </div>
+
+                <div class="research-card">
+                    <div class="research-img marine">&#128011;</div>
+                    <div class="research-body">
+                        <h3>Marine Biology</h3>
+                        <p>Researching coastal and marine ecosystems with access to the Stony Brook Southampton Marine Sciences Center and Long Island Sound.</p>
+                        <span class="research-labs">3 Active Labs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="container">
+            <h2>Get Involved in Research</h2>
+            <p>Undergraduates can join active research labs starting in their sophomore year. Explore BIO 475 for course credit.</p>
+            <a th:href="@{/courses}" class="cta-btn">View Research Courses</a>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <span>&copy; 2026 Stony Brook University. All rights reserved.</span>
+                <span>Department of Biology &mdash; College of Arts &amp; Sciences</span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
